@@ -7,18 +7,13 @@ const countBadge = document.getElementById("countBadge");
 
 const refreshBtn = document.getElementById("refreshBtn");
 const clearAllBtn = document.getElementById("clearAllBtn");
-
-
 const ordersDot = document.getElementById("ordersDot");
-
-
 const logoutBtn = document.getElementById("logoutBtn");
 
 const socket = io();
 
 let prevIds = new Set();
 let hasBootstrapped = false;
-
 let lastNewBadgeId = null;
 
 let pendingConfirmId = null;
@@ -44,7 +39,7 @@ clearAllBtn?.addEventListener("click", async () => {
   }
 });
 
-// ✅ Cerrar sesión
+// Cerrar sesión
 logoutBtn?.addEventListener("click", async () => {
   const ok = confirm("¿Cerrar sesión del DJ?");
   if (!ok) return;
@@ -77,7 +72,6 @@ socket.on("orders:status", (st) => {
   applyOrdersStatus(!!st?.piso1);
 });
 
-// Cargar el estado apenas se abre el panel
 async function loadOrdersStatus() {
   try {
     const response = await fetch("/api/orders-status");
@@ -95,34 +89,39 @@ loadOrdersStatus();
 
 function groupByTable(requests) {
   const map = new Map();
+
   for (const r of requests) {
     if (!map.has(r.table)) map.set(r.table, []);
     map.get(r.table).push(r);
   }
+
   return map;
 }
 
 function uniqueTablesInOrder(requests) {
   const seen = new Set();
   const out = [];
+
   for (const r of requests) {
     if (!seen.has(r.table)) {
       seen.add(r.table);
       out.push(r.table);
     }
   }
+
   return out;
 }
 
-// ✅ 06 FEB 09:43 (sin segundos)
+// Formato de fecha: 06 FEB 09:43
 function formatDate(iso) {
   try {
     const d = new Date(iso);
-
     const day = String(d.getDate()).padStart(2, "0");
-    const months = ["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"];
+    const months = [
+      "ENE", "FEB", "MAR", "ABR", "MAY", "JUN",
+      "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"
+    ];
     const mon = months[d.getMonth()] || "";
-
     const hh = String(d.getHours()).padStart(2, "0");
     const mm = String(d.getMinutes()).padStart(2, "0");
 
@@ -132,7 +131,6 @@ function formatDate(iso) {
   }
 }
 
-// ✅ fallback nombre (por si tu API a veces lo manda con otro nombre)
 function getClientName(r) {
   return (
     r?.name ??
@@ -152,7 +150,9 @@ function render(requests) {
     prevIds = currentIds;
     hasBootstrapped = true;
   } else {
-    for (const id of currentIds) if (!prevIds.has(id)) newIdSet.add(id);
+    for (const id of currentIds) {
+      if (!prevIds.has(id)) newIdSet.add(id);
+    }
     prevIds = currentIds;
   }
 
@@ -181,17 +181,20 @@ function render(requests) {
   const nextUpTable = tablesOrder[0];
   const shouldShowRecien = !!(lastReqId && newIdSet.has(lastReqId));
 
-  // ✅ nombre por mesa (primera solicitud que llegó a esa mesa)
+  // Nombre de la primera solicitud pendiente de cada mesa.
   const firstNameByTable = new Map();
+
   for (const r of requests) {
     const key = String(r.table);
-    if (!firstNameByTable.has(key)) firstNameByTable.set(key, getClientName(r));
+    if (!firstNameByTable.has(key)) {
+      firstNameByTable.set(key, getClientName(r));
+    }
   }
 
-  // ✅ PANEL DERECHO: 3 spans (círculo + mesa + cliente)
   lastTables.innerHTML = tablesOrder
     .map((t, i) => {
       const name = firstNameByTable.get(String(t)) ?? "";
+
       return `
         <div>
           <span>#${i + 1}</span>
@@ -209,6 +212,7 @@ function render(requests) {
     const hasNewForThisTable = list.some((r) => newIdSet.has(r.id));
 
     let lastNewId = null;
+
     for (let i = list.length - 1; i >= 0; i--) {
       if (newIdSet.has(list[i].id)) {
         lastNewId = list[i].id;
@@ -232,7 +236,7 @@ function render(requests) {
       <div class="row">
         <div class="title">
           Mesa ${escapeHtml(table)}
-          ${isNextUp ? `<span class="next-dot" aria-label="Siguiente"></span>` : ``}
+          ${isNextUp ? `<span class="next-dot" aria-label="Siguiente"></span>` : ""}
         </div>
 
         <div style="display:flex; align-items:center; gap:10px;">
@@ -244,7 +248,7 @@ function render(requests) {
                   ${showRecienBadge ? "Recién añadido" : "ÚLTIMA MESA"}
                 </span>
               `
-              : ``
+              : ""
           }
         </div>
       </div>
@@ -258,8 +262,6 @@ function render(requests) {
 
             return `
               <div class="song-item ${isLastNew ? "new-song" : ""}">
-
-                <!-- ✅ NOMBRE ARRIBA (SIN TEXTO ANTERIOR) -->
                 <div class="song-client">${escapeHtml(client)}</div>
 
                 <div class="song-line">
@@ -271,15 +273,15 @@ function render(requests) {
 
                 <div class="song-footer">
                   <div class="song-time">${escapeHtml(formatDate(r.createdAt))}</div>
-                  <button class="icon-btn played-btn${confirmClass}" data-id="${escapeHtml(r.id)}" title="Marcar como reproducida">✓</button>
+                  <button class="icon-btn played-btn${confirmClass}"
+                          data-id="${escapeHtml(r.id)}"
+                          title="Marcar como reproducida">✓</button>
                 </div>
               </div>
             `;
           })
           .join("")}
       </div>
-
-      <div class="muted">Total en esta mesa: <b>${list.length}</b></div>
     `;
 
     cards.appendChild(card);
@@ -316,10 +318,10 @@ cards.addEventListener("click", async (e) => {
 
     btn.disabled = true;
     btn.classList.remove("confirm");
-    btn.textContent = "⏱️";
 
     try {
       const res = await fetch(`/api/requests/${id}`, { method: "DELETE" });
+
       if (!res.ok) {
         const data = await res.json().catch(() => null);
         throw new Error(data?.error || `Error ${res.status}`);
@@ -327,12 +329,16 @@ cards.addEventListener("click", async (e) => {
 
       const listRes = await fetch("/api/requests");
       const listData = await listRes.json().catch(() => null);
-      if (listRes.ok && listData?.ok) render(listData.requests || []);
+
+      if (listRes.ok && listData?.ok) {
+        render(listData.requests || []);
+      }
     } catch (err) {
       btn.disabled = false;
       btn.textContent = "✓";
       alert(err?.message || "No se pudo marcar como reproducida. Revisa conexión.");
     }
+
     return;
   }
 
