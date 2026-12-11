@@ -2,53 +2,57 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Pedir Canción</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pedir canción | Jolly Roger</title>
   <link rel="stylesheet" href="/styles.css">
+  <style>
+    body.request-page { margin:0; min-height:100vh; min-height:100dvh; color:#fff; background:linear-gradient(rgba(12,10,8,.78),rgba(12,10,8,.92)),url('/img/fondo.jpg') center/cover fixed; font-family:system-ui,sans-serif; }
+    .request-page * { box-sizing:border-box; }
+    .request-page .request-shell { width:min(100%,440px); margin:0 auto; padding:24px 20px 30px; }
+    .request-page .request-back { color:#c8a57a; text-decoration:none; font-size:13px; display:inline-flex; align-items:center; gap:8px; padding:8px 0; }
+    .request-page .request-brand { text-align:center; padding:18px 0 24px; }
+    .request-page .request-emblem { width:64px; height:64px; border:1px solid #9b7951; border-radius:50%; display:grid; place-items:center; margin:0 auto 12px; color:#d8b278; background:#201912; }
+    .request-page .request-brand h1 { font:700 clamp(24px,7vw,30px)/1.2 Cinzel,Georgia,serif; color:#d8b278; margin:0; letter-spacing:1px; }
+    .request-page .request-brand p { margin:6px 0 0; color:#b99b77; font-size:11px; letter-spacing:6px; }
+    body.request-page #requestForm { display:grid; gap:16px; margin:0; padding:24px 20px; border:1px solid #594633; border-radius:20px; background:rgba(28,24,20,.92); box-shadow:0 18px 48px #0006; backdrop-filter:blur(12px); }
+    .request-page .request-intro { text-align:center; margin-bottom:4px; }
+    .request-page .request-intro h2 { font-size:24px; margin:0 0 6px; color:white; }
+    .request-page .request-intro p { font-size:13px; line-height:1.5; color:#bdb5ad; margin:0; }
+    body.request-page #requestForm label { display:block; color:#e0d1bf; font-size:13px; font-weight:500; margin:0 0 7px; }
+    .request-page .request-field { position:relative; }
+    .request-page .request-field svg { position:absolute; left:13px; top:50%; transform:translateY(-50%); color:#c8a57a; pointer-events:none; }
+    body.request-page #requestForm input { display:block; width:100%; min-height:48px; margin:0; padding:12px 12px 12px 43px; font:400 16px/1.3 system-ui,sans-serif; color:#fff; background:#100f0e; border:1px solid #514638; border-radius:11px; outline:none; }
+    body.request-page #requestForm input::placeholder { color:#938b83; opacity:1; }
+    body.request-page #requestForm input:focus { border-color:#d8b278; box-shadow:0 0 0 3px #c8a57a22; }
+    body.request-page #requestForm button.btn { width:100%; min-height:50px; padding:14px; margin:4px 0 0; border:1px solid #d8b278; border-radius:11px; background:linear-gradient(135deg,#e1be89,#b98e59); color:#21170d; font:700 15px system-ui,sans-serif; cursor:pointer; box-shadow:none; text-transform:none; letter-spacing:0; }
+    body.request-page #requestForm button:disabled { opacity:.65; cursor:not-allowed; }
+    .request-page #toast { margin:0; color:#f0d6ae; font-size:13px; text-align:center; line-height:1.5; overflow-wrap:anywhere; }
+    .request-page #toast:empty { display:none; }
+    .request-page .request-hours { display:flex; align-items:center; justify-content:center; gap:7px; color:#b9aa98; font-size:12px; text-align:center; }
+    .request-page .request-footer { text-align:center; color:#b29a7d; font-size:10px; letter-spacing:2px; margin:24px 0 0; }
+    .request-page svg { flex-shrink:0; }
+    @media(max-width:360px){ .request-page .request-shell{padding:16px 12px 24px;} body.request-page #requestForm{padding:20px 15px;} }
+  </style>
 </head>
-<body>
-  <div class="container">
-    <div class="topbar">
-      <div>
-        <div class="title">📲 Pedir canción</div>
-        <div class="muted">Completa los datos y envía tu solicitud al DJ.</div>
-        <div class="muted">Termino de solicitudes (03:30am).</div>
-      </div>
-
-      <div class="top-actions">
-          <a href="/piso1" class="back-link">← Volver</a>
-      </div>
-    </div>
-
+<body class="request-page">
+  <main class="request-shell">
+    <a href="/piso1" class="request-back">← Volver al menú</a>
+    <header class="request-brand">
+      <div class="request-emblem" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></div>
+      <h1>JOLLY ROGER</h1><p>KARAOKE</p>
+    </header>
     <form class="form" id="requestForm" autocomplete="off">
-      <div>
-        <label for="table">Número de mesa</label>
-        <input id="table" name="table" inputmode="numeric" placeholder="Ej: 12" maxlength="2" required />
-      </div>
-
-      <div>
-        <label for="name">Tu Nombre</label>
-        <input id="name" name="name" placeholder="Ej: Esteban" maxlength="40" required />
-      </div>
-
-      <div>
-        <label for="artist">Artista / Cantante</label>
-        <input id="artist" name="artist" placeholder="Ej: Alejandro Fernández" maxlength="40" required />
-      </div>
-
-      <div>
-        <label for="song">Canción / Tema</label>
-        <input id="song" name="song" placeholder="Ej: Mátalas" maxlength="40" required />
-      </div>
-
+      <div class="request-intro"><h2>Pide tu canción</h2><p>Completa tus datos y prepárate para cantar.</p></div>
+      <div><label for="table">Número de mesa</label><div class="request-field"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 3 6 21M18 3l-4 18M4 9h17M3 15h17"/></svg><input id="table" name="table" inputmode="numeric" placeholder="Ej: 12" maxlength="2" required /></div></div>
+      <div><label for="name">Tu nombre</label><div class="request-field"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><input id="name" name="name" placeholder="Ej: Esteban" maxlength="40" required /></div></div>
+      <div><label for="artist">Artista / Cantante</label><div class="request-field"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><input id="artist" name="artist" placeholder="Ej: Alejandro Fernández" maxlength="40" required /></div></div>
+      <div><label for="song">Canción / Tema</label><div class="request-field"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-3v13M9 9l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></svg><input id="song" name="song" placeholder="Ej: Mátalas" maxlength="40" required /></div></div>
       <button class="btn" type="submit">Enviar solicitud</button>
-      <div class="toast" id="toast"></div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <div class="request-hours"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Solicitudes hasta las 03:30 AM</div>
     </form>
-
-    <div class="toast muted" style="margin-top:14px;">
-    </div>
-  </div>
-
+    <p class="request-footer">TU NOCHE. TU CANCIÓN.</p>
+  </main>
   <script src="/user.js"></script>
 </body>
 </html>
